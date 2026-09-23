@@ -24,9 +24,15 @@ const course: ICourse = courses[frontmatter.course];
 
 // TODO: There is no way to pass a InvalidContentEntrySlugError, so we get all content and FileSystemEntry. Not fast but works.
 const allContent = await Astro.glob("../pages/**/*.md");
+const bookDescription = /course\s*$/i.test(course.title)
+  ? `${course.title} book`
+  : `${course.title} course book`;
 ---
 
-<GlobalLayout title={title || frontmatter.seoTitle || frontmatter.title}>
+<GlobalLayout
+  title={title || frontmatter.seoTitle || frontmatter.title}
+  description={frontmatter.description || bookDescription}
+>
   <div class="content ArticlePage">
     <article id="content">
       <section class="workbook-intro">

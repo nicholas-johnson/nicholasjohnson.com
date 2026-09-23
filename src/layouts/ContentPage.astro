@@ -18,6 +18,7 @@ const { title, frontmatter } = Astro.props;
 
 <GlobalLayout
   title={title || frontmatter?.seoTitle || frontmatter?.title || ""}
+  description={frontmatter?.description}
 >
   <div class="content">
     <slot />

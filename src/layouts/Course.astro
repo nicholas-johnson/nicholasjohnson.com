@@ -3,6 +3,7 @@ import CourseSidebar from "../components/CourseSidebar.astro";
 import GlobalLayout from "./GlobalLayout.astro";
 import { courses } from "../data/courses";
 import CourseNextPrevLinks from "../components/CourseNextPrevLinks.astro";
+import { getSlug } from "../utils/getSlug";
 
 interface Props {
   title: string;
@@ -27,9 +28,18 @@ if (!course) {
     `Course not found: ${frontmatter.course} at ${frontmatter.file}`
   );
 }
+
+const exercise = course.exercises.find(
+  (item) => item.slug === (frontmatter.slug || getSlug(frontmatter.file))
+);
+const description =
+  frontmatter.description || exercise?.description || frontmatter.seoTitle;
 ---
 
-<GlobalLayout title={title || frontmatter.seoTitle || frontmatter.title}>
+<GlobalLayout
+  title={title || frontmatter.seoTitle || frontmatter.title}
+  description={description}
+>
   <div class="content ArticlePage">
     <article id="content">
       <slot />

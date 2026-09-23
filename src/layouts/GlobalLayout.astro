@@ -5,19 +5,57 @@ import "../styles/monokai.scss";
 
 interface Props {
   title: string;
+  description?: string;
 }
 
+const SITE_DESCRIPTION =
+  "Courses and writings by Nicholas Johnson: software engineer, trainer, and AI enthusiast.";
+
 const { title } = Astro.props;
+
+const description = (() => {
+  const text = Astro.props.description
+    ?.replace(/\s+/g, " ")
+    .replace(/\*\*/g, "")
+    .trim();
+  if (!text) return SITE_DESCRIPTION;
+  if (text.length <= 160) return text;
+  const cut = text.slice(0, 157);
+  const lastSpace = cut.lastIndexOf(" ");
+  const shortened = (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(
+    /[.,;:]+$/,
+    ""
+  );
+  return `${shortened}…`;
+})();
+
+const canonicalPath = (() => {
+  let path = Astro.url.pathname;
+  if (path.endsWith("/index.html")) {
+    path = path.slice(0, -"index.html".length);
+  }
+  if (path.length > 1 && path.endsWith("/")) {
+    path = path.slice(0, -1);
+  }
+  return path || "/";
+})();
+
+const canonicalURL = new URL(
+  canonicalPath,
+  Astro.site ?? "https://nicholasjohnson.com"
+).href;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="description"
-      content="Courses and writings by Nicholas Johnson: software engineer, trainer, and AI enthusiast."
-    />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content="website" />
     <meta name="viewport" content="width=device-width" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

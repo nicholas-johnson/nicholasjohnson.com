@@ -25,6 +25,7 @@ const course: ICourse = courses[frontmatter.course];
 
 <GlobalLayout
   title={frontmatter.title || frontmatter?.seoTitle || frontmatter?.title || ""}
+  description={frontmatter.description || course.description || course.instructorLead?.intro}
 >
   <div class="content">
     <h1>
