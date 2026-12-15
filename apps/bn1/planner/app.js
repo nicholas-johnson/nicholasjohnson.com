@@ -1,4 +1,4 @@
-import {groups, defaults, estimate} from './model.mjs';
+import {groups, defaults, estimate, protection} from './model.mjs';
 
 const get = id => document.getElementById(id);
 const form = get('controls');
@@ -81,6 +81,35 @@ get('fields').innerHTML = groups.map(([title,rows]) =>
     </div>`;
   }).join('') + '</fieldset>').join('');
 
+const coverHints = {
+  none:'No extra premium or repair reserve. Check existing cover.',
+  warranty:'£45 per new device ex VAT. Hardware faults only, subject to a supplier quote.',
+  staff:'£139 per new MacBook Neo for three years.',
+  full:'£99 per new Mac mini and £139 per new MacBook Neo for three years.',
+  hybrid:'Staff laptop cover, one spare Mac mini at the selected price and a £500 repair reserve.',
+  custom:'Enter the extra annual premium for the whole fleet, including insurance taxes.',
+};
+const coverPanel = document.createElement('fieldset');
+coverPanel.id = 'cover';
+coverPanel.innerHTML = `<legend>Warranty and insurance</legend>
+<p class="note">Choose one option. Prices show the amount budgeted in year one. Retained Macs are excluded from new-device plans.</p>
+${Object.entries(protection(defaults)).map(([id,plan]) => `
+<label class="cover-option">
+  <input type="radio" name="protection" value="${id}" ${id==='none'?'checked':''}>
+  <span><b>${plan.name}</b><small>${coverHints[id]}</small></span>
+  <b id="cost-${id}"></b>
+</label>`).join('')}
+<div class="control" id="quote-entry" hidden>
+  <label for="premium">Annual premium (£)</label>
+  <input type="number" id="premium" value="0" step="0.01" min="0" required disabled>
+</div>
+<p class="note">AppleCare+ covers accidental damage subject to an excess. Theft and loss are excluded. Confirm institutional eligibility and terms. The spare and repair reserve are budgeted at rollout, not charged as insurance.</p>
+<p class="cover-links">${shopLink('AppleCare+ prices','https://www.apple.com/legal/sales-support/applecare/applecareplus/2610/261028_applecareplusmac_uk_pa.pdf','UK rates')}
+${shopLink('AcademiaCare','https://academia.co.uk/academiacare/','warranty')}
+${shopLink('Compucover','https://www.compucover.co.uk/compucover-insurance/','education insurance')}
+${shopLink('Hiscox','https://www.hiscox.co.uk/business-insurance/portable-equipment','portable equipment')}</p>`;
+get('fields').children[1].after(coverPanel);
+
 const money = new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const gbp = pence => money.format(pence/100);
 const row = (label,amount) => `<div><span>${label}</span><b>${gbp(amount)}</b></div>`;
@@ -109,12 +138,19 @@ function render() {
     } else slider.value = get(id).value;
     return [id,get(id).valueAsNumber];
   }));
+  inputs.cover = form.elements.protection.value;
+  get('quote-entry').hidden = get('premium').disabled = inputs.cover !== 'custom';
+  inputs.premium = get('premium').valueAsNumber;
   if (!form.checkValidity()) {
+    for (const id of Object.keys(coverHints)) get('cost-'+id).textContent = '—';
     get('compact').textContent = 'Check the highlighted amounts';
     get('figures').textContent = 'Check the highlighted amounts and device counts.';
     return;
   }
   const vat = get('vat').checked;
+  for (const [id,plan] of Object.entries(protection(inputs,vat))) {
+    get('cost-'+id).textContent = gbp(plan.cost);
+  }
   const result = estimate(inputs,vat);
   const setName=stops.keys.find(([price])=>price===inputs.keys)?.[1] ?? 'Custom keyboard and mouse';
   const difference=result.monitors-estimate({...inputs,screen:defaults.screen},vat).monitors;
@@ -128,6 +164,7 @@ function render() {
     ${row('BN1 direct spend',direct)}
     <p>${inputs.screen===0 || !inputs.monitors ? "No new monitors" : inputs.monitors+" × "+displayName} · ${gbp(result.monitors)}${delta}</p>
     <p>${inputs.keys===0?'Reusing keyboards and mice':inputs.seats+' × '+setName} · ${gbp(result.keyboardSets)}</p>
+    <p>${result.cover.name} · ${gbp(result.cover.cost)}</p>
     ${row('Setup and rollout',setup)}
     ${row('12 months of support',support)}
     <div class="highlight"><span>Year one · ${vat?'inc':'ex'} VAT</span><strong>${gbp(year)}</strong></div>
@@ -153,6 +190,8 @@ form.onreset = () => {
   setTimeout(render);
 };
 get('all').onclick = () => {
+  form.elements.protection.value = 'none';
+  get('premium').value = 0;
   for (const [key,value] of Object.entries(defaults)) get(key).value = value;
   get('keep').value = 0;
   render();

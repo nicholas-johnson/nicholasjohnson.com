@@ -150,3 +150,11 @@ legend{font:24px/1.2 "Archivo Black",sans-serif;letter-spacing:-.04em}
 .shop{display:inline-block;font-size:12px;line-height:1.45;padding:5px 0;color:#514f58;text-underline-offset:3px}
 .shop:hover,.shop:focus-visible{color:var(--ink);text-decoration-thickness:2px}
 #displays a,#keyboards a{font-size:13px}
+#cover{scroll-margin-top:64px}
+.cover-option{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;margin:10px 0;padding:14px;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.cover-option:has(:checked){border-color:var(--ink);background:#fff9d9;box-shadow:inset 5px 0 var(--yellow)}
+.cover-option input{width:18px;height:18px;accent-color:var(--ink)}
+.cover-option small{display:block;font-size:13px;margin-top:5px}
+.cover-links{display:flex;flex-wrap:wrap;gap:4px 14px}
+#quote-entry[hidden]{display:none}
+@media(max-width:540px){.cover-option{grid-template-columns:auto 1fr}.cover-option>b{grid-column:2}}
