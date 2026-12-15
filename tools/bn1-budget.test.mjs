@@ -74,3 +74,13 @@ test('optional three-year cover applies only once and only to new devices', () =
   assert.equal(custom.year-base.year,45000);
   assert.equal(custom.three-base.three,135000);
 });
+
+test('published three-year comparison counts equipment once and replaces the first-year service package', () => {
+  const page = readFileSync(new URL('../apps/bn1/comparison/index.html',import.meta.url),'utf8');
+  const academia = (30402 - 2446 - 7100 + 3*(8810 + 1000))*100;
+  const direct = estimate({...defaults,keep:0,cover:'warranty'}).three;
+  const finance = 36*86893 + (2*7100+3000)*100;
+  for (const amount of [academia,direct,academia-direct,finance,estimate({...defaults,keep:0}).three,estimate(defaults).three]) {
+    assert.ok(page.includes('£'+(amount/100).toLocaleString('en-GB')));
+  }
+});
