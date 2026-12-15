@@ -16,7 +16,40 @@ const stops = {
     [234.99,'AOC 27″ QHD USB-C'], [318.99,'LG 32″ 4K Ergo'],
   ],
 };
+// Reuse supplier URLs from the comparison tables below the controls.
+const product = code => get('product-'+code)?.href;
+const apple = 'https://www.apple.com/uk/shop/buy-mac/';
+const currys = 'https://business.currys.co.uk/catalogue/computing/';
+const products = {
+  mini: {
+    675: [['Apple',apple+'mac-mini/m6-chip-12-core-cpu-12-core-gpu-16gb-memory-256gb-storage']],
+    832.50: [['Currys',currys+'desktops/imac-mac-mini/apple-mac-mini-2026-m6-512-gb-ssd-ram-16-gb-silver/N448882W']],
+  },
+  laptop: {
+    499: [['Apple',apple+'macbook-neo']],
+    665.83: [['Apple',apple+'macbook-neo']],
+  },
+  keys: {
+    40: [['ZAGG',product('zagg')]],
+    78.99: [['Currys',product('P312331P')]],
+    148.33: [['Keyboard',product('mxcl3b')],['Mouse',product('mxk53z')]],
+  },
+  screen: {
+    54: [['Similar AOC',currys+'pc-monitors/aoc-23-8-ips-monitor/P308358P']],
+    62.99: [['Currys',currys+'pc-monitors/aoc-23-8-ips-monitor/P308358P']],
+    79.99: [['Currys',product('P308359P')]],
+    140.83: [['Currys',product('N779625W')]],
+    207.50: [['Currys',product('N680171W')]],
+    234.99: [['Currys',product('P302995P')]],
+    318.99: [['Currys',product('P312217P')]],
+  },
+};
+function shopLink(label,url,item) {
+  return `<a class="shop" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${label} · ${item} (opens in a new window)">${label} ↗</a>`;
+}
 const hints = {
+  logic: shopLink('Mac App Store','https://apps.apple.com/gb/app/logic-pro/id634148309?mt=12','Logic Pro'),
+  desktop: shopLink('Mac App Store','https://apps.apple.com/gb/app/apple-remote-desktop/id409907375?mt=12','Apple Remote Desktop'),
   keys:'One set per student workstation. Enter a custom price or <a href="#keyboards">compare keyboard and mouse sets</a>.',
   keep:'Retained Macs still get accessories, software and a cover allowance.',
   monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
@@ -35,7 +68,9 @@ get('fields').innerHTML = groups.map(([title,rows]) =>
       ? `min="0" max="${spec.length-1}" step="1" value="${spec.findIndex(([n])=>n===value)}"`
       : `min="${min}" max="${max}" step="${unit?'0.01':1}" value="${value}"`;
     const choices = spec ? `<div class="stops">${spec.map(([n,label])=>
-      `<button type="button" data-field="${id}" data-price="${n}">${label}<b>£${n.toFixed(Number.isInteger(n)?0:2)}</b></button>`
+      `<div class="choice"><button type="button" data-field="${id}" data-price="${n}">${label}<b>£${n.toFixed(Number.isInteger(n)?0:2)}</b></button>
+        <div class="shops">${(products[id]?.[n] ?? []).map(([store,url])=>url ? shopLink(store,url,label) : '').join('')}</div>
+      </div>`
     ).join('')}</div>` : '';
     return `<div class="control">
       <label for="${id}">${name}${unit}</label>

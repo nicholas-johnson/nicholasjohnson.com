@@ -145,3 +145,8 @@ legend{font:24px/1.2 "Archivo Black",sans-serif;letter-spacing:-.04em}
 #screen,#keys{scroll-margin-top:100px}
 .stops:has([data-field="screen"],[data-field="keys"]){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:540px){.stops:has([data-field="screen"],[data-field="keys"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.choice{display:grid;grid-template-rows:1fr auto;min-width:0}
+.shops{display:flex;justify-content:center;flex-wrap:wrap;gap:0 8px;min-height:26px}
+.shop{display:inline-block;font-size:12px;line-height:1.45;padding:5px 0;color:#514f58;text-underline-offset:3px}
+.shop:hover,.shop:focus-visible{color:var(--ink);text-decoration-thickness:2px}
+#displays a,#keyboards a{font-size:13px}
