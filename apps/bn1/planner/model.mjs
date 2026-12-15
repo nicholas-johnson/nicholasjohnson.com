@@ -42,7 +42,7 @@ export function protection(values, vat = false) {
   const warranty = withVat(4500);
   const annual = Math.round((values.premium ?? 0) * 100);
   return {
-    none: {name:'No additional insurance', cost:0},
+    none: {name:'Apple one-year limited warranty included', cost:0},
     warranty: {name:'Extended warranty', cost:(newMacs+staff)*warranty, initial:pilot*warranty},
     staff: {name:'AppleCare+ for staff laptops', cost:laptops},
     full: {name:'AppleCare+ for all new Macs', cost:laptops+newMacs*9900, initial:pilot*9900},

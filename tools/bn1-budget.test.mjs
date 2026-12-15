@@ -79,9 +79,11 @@ test('optional three-year cover applies only once and only to new devices', () =
 test('published three-year comparison counts equipment once and replaces the first-year service package', () => {
   const page = readFileSync(new URL('../apps/bn1/comparison/index.html',import.meta.url),'utf8');
   const academia = (30402 - 2446 - 7100 + 3*(8810 + 1000))*100;
-  const direct = estimate({...defaults,cover:'warranty'}).three;
+  const {three:direct,year} = estimate(defaults);
+  assert.equal(page.match(/Apple one-year limited warranty included/g)?.length,2);
+  assert.ok(!page.includes('£44,242.66'));
   const finance = 36*86893 + (2*7100+3000)*100;
-  for (const amount of [academia,direct,academia-direct,finance,estimate({...defaults}).three,estimate(defaults).three]) {
+  for (const amount of [academia,direct,academia-direct,finance,year,year-100000]) {
     assert.ok(page.includes('£'+(amount/100).toLocaleString('en-GB')));
   }
 });
