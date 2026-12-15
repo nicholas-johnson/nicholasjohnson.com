@@ -1,27 +1,19 @@
 {
-  "name": "nicholasjohnson-com-astro",
-  "type": "module",
-  "version": "0.0.1",
+  "name": "nicholasjohnson-websites",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=24" },
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build && node scripts/apply-redirects.mjs",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/rss": "^3.0.0",
-    "@astrojs/sitemap": "^3.0.1",
-    "@astropub/md": "^0.2.0",
-    "astro": "^2.10.3",
-    "rehype-katex": "^6.0.3",
-    "remark": "^14.0.3",
-    "remark-math": "^5.1.1",
-    "sass": "^1.66.1"
+    "dev": "nx dev site",
+    "start": "pnpm dev",
+    "preview": "nx preview site",
+    "build": "nx run-many -t build",
+    "deploy:cloudflare": "nx deploy site && pnpm --filter site run deploy:www",
+    "deploy:subdomains": "node tools/subdomains.mjs",
+    "new-site": "node tools/new-site.mjs"
   },
   "devDependencies": {
-    "stylelint": "^15.10.3",
-    "stylelint-config-recommended-scss": "^12.0.0",
-    "stylelint-config-standard": "^34.0.0"
+    "nx": "24.1.1",
+    "wrangler": "4.173.1"
   }
 }

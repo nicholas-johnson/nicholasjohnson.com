@@ -1,0 +1,114 @@
+import {groups, defaults, estimate} from './model.mjs';
+
+const get = id => document.getElementById(id);
+const form = get('controls');
+// Spec stops are indexed so close prices have distinct, keyboard-accessible positions.
+const stops = {
+  mini: [[500,'Target only'],[675,'M6 · 16 GB / 256 GB'],[832.50,'M6 · 16 GB / 512 GB']],
+  laptop: [[499,'Neo · 8 GB / 256 GB'],[665.83,'Neo · 8 GB / 512 GB']],
+  screen: [[0,'Reuse'],[54,'AOC 23.8″ FHD'],[62.99,'AOC 24B3HA2 · 24″'],[79.99,'AOC 27B3HA2 · 27″']],
+};
+const hints = {
+  keep:'Retained Macs still get accessories, software and a cover allowance.',
+  monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
+  screen:'Choose a specification or enter a custom unit price above.',
+  mini:'£675 is the supplier benchmark. £500 is an unconfirmed target.',
+  mdm:'£0 assumes Mosyle Manager Free passes the pilot.',
+  filter:'Set to zero only if equivalent provision is already covered.',
+  restore:'Native reset included. Try £25 per Mac as a placeholder for paid restoration.',
+  network:'Allow £220 for two DNS servers with accessories, or £420 including a firewall.',
+};
+get('fields').innerHTML = groups.map(([title,rows]) =>
+  `<fieldset><legend>${title}</legend>` + rows.map(([id,name,value,min,max,type]) => {
+    const unit = type === 'count' ? '' : ' (£)';
+    const spec = stops[id];
+    const range = spec
+      ? `min="0" max="${spec.length-1}" step="1" value="${spec.findIndex(([n])=>n===value)}"`
+      : `min="${min}" max="${max}" step="${unit?'0.01':1}" value="${value}"`;
+    const choices = spec ? `<div class="stops">${spec.map(([n,label])=>
+      `<button type="button" data-field="${id}" data-price="${n}">${label}<b>£${n.toFixed(Number.isInteger(n)?0:2)}</b></button>`
+    ).join('')}</div>` : '';
+    return `<div class="control">
+      <label for="${id}">${name}${unit}</label>
+      <input type="number" id="${id}" required min="${min}" max="${max}" step="${unit?'0.01':1}" value="${value}">
+      <input type="range" aria-label="${name} slider" id="${id}-slider" ${range}>
+      ${choices}
+      ${hints[id] ? '<small>'+hints[id]+'</small>' : ''}
+    </div>`;
+  }).join('') + '</fieldset>').join('');
+
+const money = new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
+const gbp = pence => money.format(pence/100);
+const row = (label,amount) => `<div><span>${label}</span><b>${gbp(amount)}</b></div>`;
+function limit(id,max) {
+  const field = get(id);
+  field.max = get(id+'-slider').max = max;
+  if (field.valueAsNumber > max) field.value = max;
+}
+function render() {
+  if (get('seats').validity.valid) {
+    limit('keep',get('seats').valueAsNumber-1);
+    if (get('keep').validity.valid) limit('pilot',get('seats').valueAsNumber-get('keep').valueAsNumber);
+  }
+  const inputs = Object.fromEntries(Object.keys(defaults).map(id => {
+    const slider = get(id+'-slider');
+    const spec = stops[id];
+    const n = get(id).valueAsNumber;
+    if (spec) {
+      slider.value = spec.reduce((best,[amount],i) =>
+        Math.abs(amount-n)<Math.abs(spec[best][0]-n) ? i : best, 0);
+      const selected = spec.find(([price]) => price === n);
+      slider.setAttribute('aria-valuetext', selected ? selected[1]+' · £'+n : 'Custom price £'+n);
+      for (const button of form.querySelectorAll(`[data-field="${id}"]`)) {
+        button.setAttribute('aria-pressed',String(Number(button.dataset.price)===n));
+      }
+    } else slider.value = get(id).value;
+    return [id,get(id).valueAsNumber];
+  }));
+  if (!form.checkValidity()) {
+    get('compact').textContent = 'Check the highlighted amounts';
+    get('figures').textContent = 'Check the highlighted amounts and device counts.';
+    return;
+  }
+  const vat = get('vat').checked;
+  const result = estimate(inputs,vat);
+  const {initial,headroom,direct,setup,support,year,recurring,three,purchased} = result;
+  get('figures').innerHTML = `
+    <p>${inputs.pilot} pilot · ${purchased} new · ${inputs.keep} retained · ${inputs.staff} staff</p>
+    <div class="highlight"><span>Initial commitment</span><strong>${gbp(initial)}</strong></div>
+    <p class="balance">${headroom===0?'At the pilot limit':gbp(Math.abs(headroom))+(headroom>0?' under':' over')+' the pilot limit'}</p>
+    ${row('BN1 direct spend',direct)}
+    <p>Includes ${inputs.monitors} monitors · ${gbp(result.monitors)}</p>
+    ${row('Setup and rollout',setup)}
+    ${row('12 months of support',support)}
+    <div class="highlight"><span>Year one · ${vat?'inc':'ex'} VAT</span><strong>${gbp(year)}</strong></div>
+    ${row('Each following year',recurring)}
+    ${row('Three years',three)}`;
+  get('compact').textContent = 'Year one '+(vat?'inc':'ex')+' VAT · '+gbp(year);
+}
+form.oninput = ({target}) => {
+  const id=target.id.replace('-slider','');
+  if (target.type==='range') get(id).value = stops[id]?.[target.value]?.[0] ?? target.value;
+  if (id==='seats' && get(id).validity.valid) get('monitors').value=get(id).value;
+  render();
+};
+get('vat').onchange = render;
+form.onclick = event => {
+  const button=event.target.closest('[data-field]');
+  if (!button) return;
+  get(button.dataset.field).value=button.dataset.price;
+  render();
+};
+form.onreset = () => {
+  get('vat').checked=false;
+  setTimeout(render);
+};
+for (const id of ['all','target']) {
+  get(id).onclick = () => {
+    for (const [key,value] of Object.entries(defaults)) get(key).value = value;
+    get('keep').value = 0;
+    if (id==='target') get('mini').value = 500;
+    render();
+  };
+}
+render();

@@ -1,0 +1,16 @@
+{
+  "name": "nicholasjohnson-com",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "nicholasjohnson.com",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true
+}

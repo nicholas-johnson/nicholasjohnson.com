@@ -187,7 +187,6 @@
 /javascript/javascript-for-programmers/exercises/functional-programming /javascript-for-programmers/functional-programming
 /javascript/javascript-for-programmers/exercises/functions /javascript-for-programmers/functions
 /javascript/javascript-for-programmers/exercises/grunt /javascript-for-programmers/grunt
-/javascript/javascript-for-programmers/exercises/functions /javascript-for-programmers/functions
 /javascript/javascript-for-programmers/exercises/intro /javascript-for-programmers/intro
 /javascript/javascript-for-programmers/exercises/jquery /javascript-for-programmers/jquery
 /javascript/javascript-for-programmers/exercises/json /javascript-for-programmers/object-literals
@@ -235,7 +234,7 @@
 /angular /angularjs-course/templates
 /angular/course /angularjs-course/templates
 /angular/course/exercises /angularjs-course/templates
-angular/course/workbook/ /angularjs-course/book
+/angular/course/workbook/ /angularjs-course/book
 
 /angular/course/exercises/ajax /angularjs-course/ajax
 /angular/course/exercises/animation /angularjs-course/animation
