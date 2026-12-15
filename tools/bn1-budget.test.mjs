@@ -14,11 +14,11 @@ test('pilot costs are part of delivery and never added twice', () => {
   assert.throws(() => estimate({...defaults,pilot:16}), RangeError);
 });
 
-test('all-new and target scenarios match published prices', () => {
+test('all-new and upgraded Mac mini scenarios match published prices', () => {
   const full = estimate({...defaults,keep:0});
   assert.equal(full.year,3036266);
   assert.equal(full.three,4424266);
-  assert.equal(estimate({...defaults,keep:0,mini:500}).year,2686266);
+  assert.equal(estimate({...defaults,keep:0,mini:832.50}).year,3351266);
   assert.equal(estimate(defaults,true).year,3190519);
   assert.equal(estimate({...defaults,restore:25}).three,4236766);
 });

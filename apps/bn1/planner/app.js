@@ -4,7 +4,7 @@ const get = id => document.getElementById(id);
 const form = get('controls');
 // Spec stops are indexed so close prices have distinct, keyboard-accessible positions.
 const stops = {
-  mini: [[500,'Target only'],[675,'M6 · 16 GB / 256 GB'],[832.50,'M6 · 16 GB / 512 GB']],
+  mini: [[675,'M6 · 16 GB / 256 GB'],[832.50,'M6 · 16 GB / 512 GB']],
   laptop: [[499,'Neo · 8 GB / 256 GB'],[665.83,'Neo · 8 GB / 512 GB']],
   keys: [
     [0,'Reuse existing'], [40,'ZAGG wired USB-C'],
@@ -54,7 +54,7 @@ const hints = {
   keep:'Retained Macs still get accessories, software and a cover allowance.',
   monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
   screen:'Stops run by price, excluding VAT. Select a model or enter a custom price. <a href="#displays">Compare resolutions and suppliers</a>.',
-  mini:'£675 is the supplier benchmark. £500 is an unconfirmed target.',
+  mini:'£675 is the supplier benchmark.',
   mdm:'£0 assumes Mosyle Manager Free passes the pilot.',
   filter:'Set to zero only if equivalent provision is already covered.',
   restore:'Native reset included. Try £25 per Mac as a placeholder for paid restoration.',
@@ -152,12 +152,9 @@ form.onreset = () => {
   get('vat').checked=false;
   setTimeout(render);
 };
-for (const id of ['all','target']) {
-  get(id).onclick = () => {
-    for (const [key,value] of Object.entries(defaults)) get(key).value = value;
-    get('keep').value = 0;
-    if (id==='target') get('mini').value = 500;
-    render();
-  };
-}
+get('all').onclick = () => {
+  for (const [key,value] of Object.entries(defaults)) get(key).value = value;
+  get('keep').value = 0;
+  render();
+};
 render();
