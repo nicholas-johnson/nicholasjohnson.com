@@ -142,6 +142,6 @@ legend{font:24px/1.2 "Archivo Black",sans-serif;letter-spacing:-.04em}
 }
 @media print{#compact,.stops{display:none}}
 #displays .costs tbody tr:last-child{font-weight:inherit;border-top:1px solid var(--line)}
-#screen{scroll-margin-top:100px}
-.stops:has([data-field="screen"]){grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:540px){.stops:has([data-field="screen"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#screen,#keys{scroll-margin-top:100px}
+.stops:has([data-field="screen"],[data-field="keys"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){.stops:has([data-field="screen"],[data-field="keys"]){grid-template-columns:repeat(2,minmax(0,1fr))}}

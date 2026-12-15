@@ -46,3 +46,14 @@ test('larger display presets change pilot and year-one costs at the selected qua
     assert.equal(plan.three,4086766 + 20 * extra);
   }
 });
+
+test('keyboard sets are purchased once for each workstation including retained Macs', () => {
+  for (const keys of [0,40,78.99,148.33]) {
+    const plan = estimate({...defaults,keys});
+    const unit = Math.round(keys*100);
+    assert.equal(plan.keyboardSets,20*unit);
+    assert.equal(plan.initial,519466+2*(unit-4000));
+    assert.equal(plan.year,2698766+20*(unit-4000));
+    assert.equal(plan.three,4086766+20*(unit-4000));
+  }
+});

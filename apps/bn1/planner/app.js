@@ -6,6 +6,10 @@ const form = get('controls');
 const stops = {
   mini: [[500,'Target only'],[675,'M6 · 16 GB / 256 GB'],[832.50,'M6 · 16 GB / 512 GB']],
   laptop: [[499,'Neo · 8 GB / 256 GB'],[665.83,'Neo · 8 GB / 512 GB']],
+  keys: [
+    [0,'Reuse existing'], [40,'ZAGG wired USB-C'],
+    [78.99,'Logitech MK850 Bluetooth'], [148.33,'Apple Magic Keyboard + Mouse'],
+  ],
   screen: [
     [0,'Reuse'], [54,'AOC 23.8″ FHD'], [62.99,'AOC 24B3HA2 · 24″'], [79.99,'AOC 27B3HA2 · 27″ FHD'],
     [140.83,'LG 27″ 4K IPS'], [207.50,'Samsung 34″ ultrawide'],
@@ -13,6 +17,7 @@ const stops = {
   ],
 };
 const hints = {
+  keys:'One set per student workstation. Enter a custom price or <a href="#keyboards">compare keyboard and mouse sets</a>.',
   keep:'Retained Macs still get accessories, software and a cover allowance.',
   monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
   screen:'Stops run by price, excluding VAT. Select a model or enter a custom price. <a href="#displays">Compare resolutions and suppliers</a>.',
@@ -76,6 +81,7 @@ function render() {
   }
   const vat = get('vat').checked;
   const result = estimate(inputs,vat);
+  const setName=stops.keys.find(([price])=>price===inputs.keys)?.[1] ?? 'Custom keyboard and mouse';
   const difference=result.monitors-estimate({...inputs,screen:defaults.screen},vat).monitors;
   const displayName=stops.screen.find(([price])=>price===inputs.screen)?.[1] ?? 'Custom monitor';
   const delta=difference===0?'':` · ${gbp(Math.abs(difference))} ${difference>0?'more':'less'} than the base model`;
@@ -86,6 +92,7 @@ function render() {
     <p class="balance">${headroom===0?'At the pilot limit':gbp(Math.abs(headroom))+(headroom>0?' under':' over')+' the pilot limit'}</p>
     ${row('BN1 direct spend',direct)}
     <p>${inputs.screen===0 || !inputs.monitors ? "No new monitors" : inputs.monitors+" × "+displayName} · ${gbp(result.monitors)}${delta}</p>
+    <p>${inputs.keys===0?'Reusing keyboards and mice':inputs.seats+' × '+setName} · ${gbp(result.keyboardSets)}</p>
     ${row('Setup and rollout',setup)}
     ${row('12 months of support',support)}
     <div class="highlight"><span>Year one · ${vat?'inc':'ex'} VAT</span><strong>${gbp(year)}</strong></div>

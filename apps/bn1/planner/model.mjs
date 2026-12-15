@@ -53,6 +53,6 @@ export function estimate(values, vat = false) {
   const support = taxed(12 * price('monthly'));
   const year = direct + setup + support;
   const recurring = taxed(annual) + support;
-  return {purchased,monitors:taxed(monitors),initial,headroom:price('ceiling')-initial,direct,setup,support,
+  return {purchased,keyboardSets:taxed(seats * price('keys')),monitors:taxed(monitors),initial,headroom:price('ceiling')-initial,direct,setup,support,
     year,recurring,three:year + 2 * recurring};
 }
