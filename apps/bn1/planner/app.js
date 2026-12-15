@@ -6,12 +6,16 @@ const form = get('controls');
 const stops = {
   mini: [[500,'Target only'],[675,'M6 · 16 GB / 256 GB'],[832.50,'M6 · 16 GB / 512 GB']],
   laptop: [[499,'Neo · 8 GB / 256 GB'],[665.83,'Neo · 8 GB / 512 GB']],
-  screen: [[0,'Reuse'],[54,'AOC 23.8″ FHD'],[62.99,'AOC 24B3HA2 · 24″'],[79.99,'AOC 27B3HA2 · 27″']],
+  screen: [
+    [0,'Reuse'], [54,'AOC 23.8″ FHD'], [62.99,'AOC 24B3HA2 · 24″'], [79.99,'AOC 27B3HA2 · 27″ FHD'],
+    [140.83,'LG 27″ 4K IPS'], [207.50,'Samsung 34″ ultrawide'],
+    [234.99,'AOC 27″ QHD USB-C'], [318.99,'LG 32″ 4K Ergo'],
+  ],
 };
 const hints = {
   keep:'Retained Macs still get accessories, software and a cover allowance.',
   monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
-  screen:'Choose a specification or enter a custom unit price above.',
+  screen:'Stops run by price, excluding VAT. Select a model or enter a custom price. <a href="#displays">Compare resolutions and suppliers</a>.',
   mini:'£675 is the supplier benchmark. £500 is an unconfirmed target.',
   mdm:'£0 assumes Mosyle Manager Free passes the pilot.',
   filter:'Set to zero only if equivalent provision is already covered.',
@@ -72,13 +76,16 @@ function render() {
   }
   const vat = get('vat').checked;
   const result = estimate(inputs,vat);
+  const difference=result.monitors-estimate({...inputs,screen:defaults.screen},vat).monitors;
+  const displayName=stops.screen.find(([price])=>price===inputs.screen)?.[1] ?? 'Custom monitor';
+  const delta=difference===0?'':` · ${gbp(Math.abs(difference))} ${difference>0?'more':'less'} than the base model`;
   const {initial,headroom,direct,setup,support,year,recurring,three,purchased} = result;
   get('figures').innerHTML = `
     <p>${inputs.pilot} pilot · ${purchased} new · ${inputs.keep} retained · ${inputs.staff} staff</p>
     <div class="highlight"><span>Initial commitment</span><strong>${gbp(initial)}</strong></div>
     <p class="balance">${headroom===0?'At the pilot limit':gbp(Math.abs(headroom))+(headroom>0?' under':' over')+' the pilot limit'}</p>
     ${row('BN1 direct spend',direct)}
-    <p>Includes ${inputs.monitors} monitors · ${gbp(result.monitors)}</p>
+    <p>${inputs.screen===0 || !inputs.monitors ? "No new monitors" : inputs.monitors+" × "+displayName} · ${gbp(result.monitors)}${delta}</p>
     ${row('Setup and rollout',setup)}
     ${row('12 months of support',support)}
     <div class="highlight"><span>Year one · ${vat?'inc':'ex'} VAT</span><strong>${gbp(year)}</strong></div>

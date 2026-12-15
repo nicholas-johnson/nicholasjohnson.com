@@ -36,3 +36,13 @@ test('both entry points load the same planner', () => {
       .match(/<section class="budget-layout"[\s\S]*?<\/script>/)[0]);
   assert.equal(markup[0],markup[1]);
 });
+
+test('larger display presets change pilot and year-one costs at the selected quantity', () => {
+  for (const screen of [140.83,207.50,234.99,318.99]) {
+    const plan = estimate({...defaults,screen});
+    const extra = Math.round(screen * 100) - 5400;
+    assert.equal(plan.initial,519466 + 2 * extra);
+    assert.equal(plan.year,2698766 + 20 * extra);
+    assert.equal(plan.three,4086766 + 20 * extra);
+  }
+});
