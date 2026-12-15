@@ -90,7 +90,7 @@ a.item:after{color:var(--ink)}
  .hero{padding:0}.hero p{max-width:none}header{min-height:44px}section{margin:24px 0}
  tr,.item,.callout,.planner{break-inside:avoid}h1,.home h1{font-size:38pt}thead,tbody th{color:black}
 }
-@media(min-width:701px){.home + .stats{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:701px){.home + .stats,.fee-summary{grid-template-columns:repeat(2,1fr)}}
 
 .estimate{display:grid;grid-template-columns:1fr auto;margin:24px 0 0;font-variant-numeric:tabular-nums}
 .estimate>*{padding:12px 0;border-top:1px solid var(--line)}
