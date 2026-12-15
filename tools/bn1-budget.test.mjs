@@ -76,14 +76,21 @@ test('optional three-year cover applies only once and only to new devices', () =
   assert.equal(custom.three-base.three,135000);
 });
 
-test('published three-year comparison counts equipment once and replaces the first-year service package', () => {
+test('comparison separates quoted payments, renewal estimates and the alternative service contract', () => {
   const page = readFileSync(new URL('../apps/bn1/comparison/index.html',import.meta.url),'utf8');
-  const academia = (30402 - 2446 - 7100 + 3*(8810 + 1000))*100;
-  const {three:direct,year} = estimate(defaults);
-  assert.equal(page.match(/Apple one-year limited warranty included/g)?.length,2);
-  assert.ok(!page.includes('£44,242.66'));
-  const finance = 36*86893 + (2*7100+3000)*100;
-  for (const amount of [academia,direct,academia-direct,finance,year,year-100000]) {
+  const quote = 3040200;
+  const payments = 36 * 86893;
+  const renewal = 710000;
+  const filtering = 100000;
+  const extras = 2 * renewal + 3 * filtering;
+  const separateContract = quote - 954600 + 3 * (881000 + filtering);
+  const {three,year} = estimate(defaults);
+  const quotes = page.split('id="quotes"')[1].split('id="renewals"')[0];
+  assert.ok(quotes.includes('£31,281.12'));
+  assert.ok(!quotes.includes('£50,286'));
+  assert.ok(page.includes('Apple one-year limited warranty included'));
+  for (const amount of [quote,payments,renewal+filtering,quote+extras,payments+extras,
+    quote+extras-three,separateContract,three,year,year-filtering]) {
     assert.ok(page.includes('£'+(amount/100).toLocaleString('en-GB')));
   }
 });
