@@ -1,4 +1,4 @@
-import {groups, defaults, estimate, protection} from './model.mjs';
+import {groups, defaults, estimate, protection} from './model.mjs?v=full-suite';
 
 const get = id => document.getElementById(id);
 const form = get('controls');
@@ -51,7 +51,6 @@ const hints = {
   logic: shopLink('Mac App Store','https://apps.apple.com/gb/app/logic-pro/id634148309?mt=12','Logic Pro'),
   desktop: shopLink('Mac App Store','https://apps.apple.com/gb/app/apple-remote-desktop/id409907375?mt=12','Apple Remote Desktop'),
   keys:'One set per student workstation. Enter a custom price or <a href="#keyboards">compare keyboard and mouse sets</a>.',
-  keep:'Retained Macs still get accessories, software and a cover allowance.',
   monitors:'Defaults to one per classroom place. Reduce this if BN1 can reuse monitors.',
   screen:'Stops run by price, excluding VAT. Select a model or enter a custom price. <a href="#displays">Compare resolutions and suppliers</a>.',
   mini:'£675 is the supplier benchmark.',
@@ -92,7 +91,7 @@ const coverHints = {
 const coverPanel = document.createElement('fieldset');
 coverPanel.id = 'cover';
 coverPanel.innerHTML = `<legend>Warranty and insurance</legend>
-<p class="note">Choose one option. Prices show the amount budgeted in year one. Retained Macs are excluded from new-device plans.</p>
+<p class="note">Choose one option. Prices show the amount budgeted in year one.</p>
 ${Object.entries(protection(defaults)).map(([id,plan]) => `
 <label class="cover-option">
   <input type="radio" name="protection" value="${id}" ${id==='none'?'checked':''}>
@@ -120,8 +119,7 @@ function limit(id,max) {
 }
 function render() {
   if (get('seats').validity.valid) {
-    limit('keep',get('seats').valueAsNumber-1);
-    if (get('keep').validity.valid) limit('pilot',get('seats').valueAsNumber-get('keep').valueAsNumber);
+    limit('pilot',get('seats').valueAsNumber);
   }
   const inputs = Object.fromEntries(Object.keys(defaults).map(id => {
     const slider = get(id+'-slider');
@@ -158,7 +156,7 @@ function render() {
   const delta=difference===0?'':` · ${gbp(Math.abs(difference))} ${difference>0?'more':'less'} than the base model`;
   const {initial,headroom,direct,setup,support,year,recurring,three,purchased} = result;
   get('figures').innerHTML = `
-    <p>${inputs.pilot} pilot · ${purchased} new · ${inputs.keep} retained · ${inputs.staff} staff</p>
+    <p>${purchased} new Mac minis (including ${inputs.pilot} pilot) · ${inputs.staff} new laptops</p>
     <div class="highlight"><span>Initial commitment</span><strong>${gbp(initial)}</strong></div>
     <p class="balance">${headroom===0?'At the pilot limit':gbp(Math.abs(headroom))+(headroom>0?' under':' over')+' the pilot limit'}</p>
     ${row('BN1 direct spend',direct)}
@@ -188,12 +186,5 @@ form.onclick = event => {
 form.onreset = () => {
   get('vat').checked=false;
   setTimeout(render);
-};
-get('all').onclick = () => {
-  form.elements.protection.value = 'none';
-  get('premium').value = 0;
-  for (const [key,value] of Object.entries(defaults)) get(key).value = value;
-  get('keep').value = 0;
-  render();
 };
 render();

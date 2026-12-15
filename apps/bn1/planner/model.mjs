@@ -2,9 +2,8 @@
 export const groups = [
   ['Pilot and rollout', [
     ['ceiling','Initial spending limit',6000,0,30000],
-    ['seats','Final student workstations',20,1,50,'count'],
-    ['keep','Existing classroom Macs retained',5,0,19,'count'],
-    ['pilot','New Macs in the pilot',2,1,15,'count'],
+    ['seats','New student Mac minis',20,1,50,'count'],
+    ['pilot','New Macs in the pilot',2,1,20,'count'],
     ['staff','New staff laptops',4,0,20,'count'],
   ]],
   ['Equipment and software', [
@@ -35,8 +34,8 @@ export const defaults = Object.fromEntries(groups.flatMap(([,rows]) =>
 
 // Premiums include applicable insurance taxes. Do not add VAT to premiums or cash reserves.
 export function protection(values, vat = false) {
-  const {seats,keep,pilot,staff} = values;
-  const newMacs = seats - keep;
+  const {seats,pilot,staff} = values;
+  const newMacs = seats;
   const laptops = staff * 13900;
   const spare = Math.round(values.mini * 100);
   const withVat = pence => vat ? Math.round(pence * 1.2) : pence;
@@ -53,8 +52,8 @@ export function protection(values, vat = false) {
 }
 
 export function estimate(values, vat = false) {
-  const {seats,keep,pilot,staff} = values;
-  const purchased = seats - keep;
+  const {seats,pilot,staff} = values;
+  const purchased = seats;
   if (purchased < pilot || pilot < 1) throw new RangeError('Pilot exceeds new Mac count');
   const price = key => Math.round(values[key] * 100);
   const taxed = amount => vat ? Math.round(amount * 1.2) : amount;
